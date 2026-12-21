@@ -19,6 +19,7 @@ export default function App() {
       <p>Time passed: {minutes} minutes</p>
       {minutes >= 30 && <p>You've tended the planters for 30 minutes!</p>}
       <button onClick={tendPlanters}>Tend the planters</button>
+      <button onClick={() => setMinutes(0)}>New life</button>
     </main>
   );
 }
