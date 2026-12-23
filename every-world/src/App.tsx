@@ -1,25 +1,43 @@
-import { useState, useEffect } from "react";
+import { useState } from 'react'
+  import type { Choice } from './types/game'
+  import { scenes } from './scenes.ts'
 
-export default function App() {
-    const [minutes, setMinutes] = useState<number>(() => {
-    return Number(localStorage.getItem("minutes") ?? 0);
-  });
+  export default function App() {
+    const [currentSceneId, setCurrentSceneId] = useState<string>('start')
+    const scene = scenes[currentSceneId]
 
-  useEffect(() => {
-    localStorage.setItem("minutes", String(minutes));
-  }, [minutes]);
+    function handleChoice(choice: Choice) {
+      if (choice.nextSceneId) {
+        setCurrentSceneId(choice.nextSceneId)
+      } else {
+        // End of the road
+        setCurrentSceneId('start')
+      }
+    }
 
-  function tendPlanters() {
-    setMinutes(minutes + 10);
+    if (!scene) {
+      return <p>Scene not found.</p>
+    }
+
+    return (
+      <main>
+        <h1>{scene.title}</h1>
+        <p>{scene.body}</p>
+
+        {scene.choices.length > 0 ? (
+          <div>
+            {scene.choices.map((choice) => (
+              <button
+                key={choice.id}
+                onClick={() => handleChoice(choice)}
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>The end.</p>
+        )}
+      </main>
+    )
   }
-
-  return (
-    <main>
-      <h1>Every World</h1>
-      <p>Time passed: {minutes} minutes</p>
-      {minutes >= 30 && <p>You've tended the planters for 30 minutes!</p>}
-      <button onClick={tendPlanters}>Tend the planters</button>
-      <button onClick={() => setMinutes(0)}>New life</button>
-    </main>
-  );
-}
