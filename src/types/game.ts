@@ -1,4 +1,3 @@
-
 export type SceneId =
   | 'start'
   | 'village'
@@ -7,10 +6,15 @@ export type SceneId =
   | 'well_bottom'
   | 'treasure'
 
+export interface Player {
+  courage: number
+}
+
 export interface Choice {
   id: string
   text: string
   nextSceneId: SceneId | null
+  courageChange?: number
 }
 
 export interface Scene {
