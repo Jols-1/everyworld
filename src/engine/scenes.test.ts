@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { createInitialState } from './initialState'
+import { scenes } from '../data/scenes'
+
+describe('scene definitions', () => {
+  it('sends every choice to an existing scene', () => {
+    for (const scene of Object.values(scenes)) {
+      for (const choice of scene.choices) {
+        expect(scenes[choice.nextSceneId]).toBeDefined()
+      }
+    }
+  })
+
+  it('keeps each scene id equal to its key', () => {
+    for (const [sceneId, scene] of Object.entries(scenes)) {
+      expect(scene.id).toBe(sceneId)
+    }
+  })
+})
+
+describe('initial game state', () => {
+  it('starts at an existing scene with the initial player values', () => {
+    const initialState = createInitialState()
+
+    expect(initialState).toEqual({
+      currentSceneId: 'start',
+      player: { courage: 0 },
+    })
+    expect(scenes[initialState.currentSceneId]).toBeDefined()
+  })
+
+  it('returns a fresh state each time', () => {
+    const firstState = createInitialState()
+    const secondState = createInitialState()
+
+    expect(firstState).not.toBe(secondState)
+    expect(firstState.player).not.toBe(secondState.player)
+  })
+})

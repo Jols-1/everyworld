@@ -1,49 +1,30 @@
 import { useState } from 'react'
-import type { Choice, Player, SceneId } from './types/game'
-import { scenes } from './data/scenes.ts'
-import SceneView from './components/SceneView.tsx'
+import type { Choice, GameState } from './types/game'
+import { applyChoice } from './engine/applyChoice'
+import { createInitialState } from './engine/initialState'
+import { scenes } from './data/scenes'
+import SceneView from './components/SceneView'
 
 export default function App() {
-  const [currentSceneId, setCurrentSceneId] = useState<SceneId>('start')
-  const [player, setPlayer] = useState<Player>({ courage: 0 })
-  const [isGameOver, setIsGameOver] = useState(false)
+  const [gameState, setGameState] = useState<GameState>(createInitialState)
 
-  const scene = scenes[currentSceneId]
+  const scene = scenes[gameState.currentSceneId]
 
   function handleChoice(choice: Choice) {
-    setPlayer({
-      ...player,
-      courage: player.courage + (choice.courageChange ?? 0),
-    })
-
-    if (choice.nextSceneId !== null) {
-      setCurrentSceneId(choice.nextSceneId)
-    } else {
-      setIsGameOver(true)
-    }
+    setGameState((currentState) => applyChoice(currentState, choice))
   }
 
   function handleRestart() {
-    setCurrentSceneId('start')
-    setPlayer({ courage: 0 })
-    setIsGameOver(false)
+    setGameState(createInitialState())
   }
-
-  if (!scene) {
-    return <p>Scene not found.</p>
-  }
-
-  const displayedScene = isGameOver
-    ? { ...scene, choices: [] }
-    : scene
 
   return (
     <main>
-      <p>Courage: {player.courage}</p>
+      <p>Courage: {gameState.player.courage}</p>
 
-      <SceneView scene={displayedScene} onChoose={handleChoice} />
+      <SceneView scene={scene} onChoose={handleChoice} />
 
-      {isGameOver && (
+      {scene.choices.length === 0 && (
         <button onClick={handleRestart}>
           Start over
         </button>

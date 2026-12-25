@@ -18,7 +18,7 @@ export const scenes: Record<SceneId, Scene> = {
     choices: [
       { id: 'back', text: 'Return to the crossroads', nextSceneId: 'start' },
       { id: 'visit_well', text: 'Visit the old well', nextSceneId: 'old_well' },
-      { id: 'end', text: 'Rest here and end your journey', nextSceneId: null },
+      { id: 'end', text: 'Rest here and end your journey', nextSceneId: 'ending' },
     ],
   },
 
@@ -57,7 +57,14 @@ export const scenes: Record<SceneId, Scene> = {
     body: 'Inside the chest rests an old silver pendant. Someone must have hidden it here long ago.',
     choices: [
       { id: 'return_village', text: 'Take the pendant and return to the village', nextSceneId: 'village' },
-      { id: 'stay', text: 'End your journey here', nextSceneId: null },
+      { id: 'stay', text: 'End your journey here', nextSceneId: 'ending' },
     ],
+  },
+
+  ending: {
+    id: 'ending',
+    title: 'The End',
+    body: '',
+    choices: [],
   },
 }
