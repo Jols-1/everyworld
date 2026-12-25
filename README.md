@@ -15,7 +15,7 @@ Every World is about attachment to a single persistent character: the people the
 - **A living world** where people and places change on their own
 - **Desktop and mobile** play, straight from the browser
 
-The full vision is in [`docs/Fantasy_Life_RPG_Core_Ideas.md`](docs/Fantasy_Life_RPG_Core_Ideas.md). Most of it is brainstorming, not a feature list.
+The full vision is in [`docs/Core_Ideas.md`](docs/Core_Ideas.md). Most of it is brainstorming, not a feature list.
 
 ## What works today
 
@@ -105,7 +105,7 @@ These are ideas, not promises, and the order may change.
 
 ## Design principles
 
-The rules this project follows are in [`docs/Fantasy_Life_RPG_Development_Standards.md`](docs/Fantasy_Life_RPG_Development_Standards.md). In short:
+The rules this project follows are in [`docs/Development_Standards.md`](docs/Development_Standards.md). In short:
 
 - One shared rule, one authoritative place for it
 - Content (text, choices) kept separate from the code that runs it

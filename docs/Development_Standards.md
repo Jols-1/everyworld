@@ -2,7 +2,7 @@
 
 **Document type:** Project development rules / architectural planning  
 **Status:** Active architecture decision + development standards; gameplay details remain undecided  
-**Related document:** [Core Ideas](Fantasy_Life_RPG_Core_Ideas.md)  
+**Related document:** [Core Ideas](Core_Ideas.md)  
 **Platform:** Browser-based fantasy life-simulation RPG  
 **Technology decision:** **TypeScript + React + Vite selected** (replaces the earlier Python + Django plan)  
 **Architecture decision:** **React interface + game state layer + framework-independent TypeScript game engine + data-driven content, in one client-side application**  
@@ -15,7 +15,7 @@
 
 Build a slow-paced, character-focused, text-based fantasy RPG that is modular, maintainable, reusable, testable, and expandable.
 
-The approved player experience and visual-character directions are canonical in [Core Ideas, Sections 1 and 10](Fantasy_Life_RPG_Core_Ideas.md#1-core-vision). Apply them when assessing interface and prototype scope; text-based presentation does not imply a text-only interface. Specific gameplay mechanics still require approval.
+The approved player experience and visual-character directions are canonical in [Core Ideas, Sections 1 and 10](Core_Ideas.md#1-core-vision). Apply them when assessing interface and prototype scope; text-based presentation does not imply a text-only interface. Specific gameplay mechanics still require approval.
 
 Give each shared behavior one authoritative implementation, with variation through data, parameters, or clear extension points. Reuse or improve existing capabilities instead of duplicating them. Optimize for maintainability, not minimum line count; consider future systems without building them early.
 
@@ -391,7 +391,7 @@ These are technical milestones, not a fixed gameplay roster, schedule, or story.
 **1. Small playable vertical slice**
 
 - Extract the scene display into a reusable component.
-- Basic character state and a placeholder protagonist sprite (see [Core Ideas, Section 10](Fantasy_Life_RPG_Core_Ideas.md#10-interface-and-reading-experience)).
+- Basic character state and a placeholder protagonist sprite (see [Core Ideas, Section 10](Core_Ideas.md#10-interface-and-reading-experience)).
 - One approved action that changes state through the engine.
 - Save and reload safely, with a format version.
 

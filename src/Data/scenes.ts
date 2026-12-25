@@ -1,30 +1,64 @@
-import type { Scene } from '../types/game'
 
-  export const scenes: Record<string, Scene> = {
-    start: {
-      id: 'start',
-      title: 'Crossroads',
-      body: 'You stand at a fork in the path. The air smells like rain.',
-      choices: [
-        { id: 'go_left', text: 'Go left toward the village', nextSceneId: 'village' },
-        { id: 'go_right', text: 'Go right into the forest', nextSceneId: 'forest' },
-      ],
-    },
-    village: {
-      id: 'village',
-      title: 'Village Square',
-      body: 'A quiet village with smoke rising from chimneys.',
-      choices: [
-        { id: 'back', text: 'Return to the crossroads', nextSceneId: 'start' },
-        { id: 'end', text: 'Rest here and end your journey', nextSceneId: null },
-      ],
-    },
-    forest: {
-      id: 'forest',
-      title: 'Dark Forest',
-      body: 'The trees close in around you.',
-      choices: [
-        { id: 'back', text: 'Return to the crossroads', nextSceneId: 'start' },
-      ],
-    },
-  }
+import type { Scene, SceneId } from '../types/game'
+
+export const scenes: Record<SceneId, Scene> = {
+  start: {
+    id: 'start',
+    title: 'Crossroads',
+    body: 'You stand at a fork in the path. The air smells like rain.',
+    choices: [
+      { id: 'go_left', text: 'Go left toward the village', nextSceneId: 'village' },
+      { id: 'go_right', text: 'Go right into the forest', nextSceneId: 'forest' },
+    ],
+  },
+
+  village: {
+    id: 'village',
+    title: 'Village Square',
+    body: 'A quiet village with smoke rising from chimneys.',
+    choices: [
+      { id: 'back', text: 'Return to the crossroads', nextSceneId: 'start' },
+      { id: 'visit_well', text: 'Visit the old well', nextSceneId: 'old_well' },
+      { id: 'end', text: 'Rest here and end your journey', nextSceneId: null },
+    ],
+  },
+
+  forest: {
+    id: 'forest',
+    title: 'Dark Forest',
+    body: 'The trees close in around you.',
+    choices: [
+      { id: 'back', text: 'Return to the crossroads', nextSceneId: 'start' },
+    ],
+  },
+
+  old_well: {
+    id: 'old_well',
+    title: 'The Old Well',
+    body: 'An abandoned stone well stands beneath the trees. A faint blue light flickers far below.',
+    choices: [
+      { id: 'look_inside', text: 'Climb down and investigate', nextSceneId: 'well_bottom' },
+      { id: 'return', text: 'Return to the village', nextSceneId: 'village' },
+    ],
+  },
+
+  well_bottom: {
+    id: 'well_bottom',
+    title: 'Beneath the Village',
+    body: 'At the bottom of the well, you find a small chamber and a sealed wooden chest.',
+    choices: [
+      { id: 'open_chest', text: 'Open the chest', nextSceneId: 'treasure' },
+      { id: 'climb_out', text: 'Climb back up', nextSceneId: 'old_well' },
+    ],
+  },
+
+  treasure: {
+    id: 'treasure',
+    title: 'A Forgotten Keepsake',
+    body: 'Inside the chest rests an old silver pendant. Someone must have hidden it here long ago.',
+    choices: [
+      { id: 'return_village', text: 'Take the pendant and return to the village', nextSceneId: 'village' },
+      { id: 'stay', text: 'End your journey here', nextSceneId: null },
+    ],
+  },
+}

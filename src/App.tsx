@@ -1,43 +1,39 @@
+
 import { useState } from 'react'
-  import type { Choice } from './types/game'
-  import { scenes } from './Data/scenes.ts'
+import type { Choice, SceneId } from './types/game'
+import { scenes } from './data/scenes'
+import SceneView from './components/Sceneview.tsx'
 
-  export default function App() {
-    const [currentSceneId, setCurrentSceneId] = useState<string>('start')
-    const scene = scenes[currentSceneId]
+export default function App() {
+  const [currentSceneId, setCurrentSceneId] = useState<SceneId>('start')
 
-    function handleChoice(choice: Choice) {
-      if (choice.nextSceneId) {
-        setCurrentSceneId(choice.nextSceneId)
-      } else {
-        // End of the road
-        setCurrentSceneId('start')
-      }
+  const scene = scenes[currentSceneId]
+
+  function handleChoice(choice: Choice) {
+    if (choice.nextSceneId !== null) {
+      setCurrentSceneId(choice.nextSceneId)
     }
-
-    if (!scene) {
-      return <p>Scene not found.</p>
-    }
-
-    return (
-      <main>
-        <h1>{scene.title}</h1>
-        <p>{scene.body}</p>
-
-        {scene.choices.length > 0 ? (
-          <div>
-            {scene.choices.map((choice) => (
-              <button
-                key={choice.id}
-                onClick={() => handleChoice(choice)}
-              >
-                {choice.text}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p>The end.</p>
-        )}
-      </main>
-    )
   }
+
+  function handleRestart() {
+    setCurrentSceneId('start')
+  }
+
+  if (!scene) {
+    return <p>Scene not found.</p>
+  }
+
+  const isEnding = scene.choices.length === 0
+
+  return (
+    <main>
+      <SceneView scene={scene} onChoose={handleChoice} />
+
+      {isEnding && (
+        <button onClick={handleRestart}>
+          Start over
+        </button>
+      )}
+    </main>
+  )
+}

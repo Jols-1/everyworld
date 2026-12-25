@@ -3,7 +3,7 @@
 **Document type:** Game design directions and early idea inventory  
 **Status:** Explicit identity and presentation directions approved; specific gameplay systems and content remain in brainstorming
 
-Sections 2–9 are proposals, not an approved feature roster. Section 10 distinguishes approved presentation directions from deferred visual possibilities. Technical decisions belong in the [Development Standards](Fantasy_Life_RPG_Development_Standards.md).
+Sections 2–9 are proposals, not an approved feature roster. Section 10 distinguishes approved presentation directions from deferred visual possibilities. Technical decisions belong in the [Development Standards](Development_Standards.md).
 
 ## 1. Core Vision
 
@@ -199,7 +199,7 @@ These are future possibilities, not finalized requirements or immediate implemen
 
 ## 11. Technical Direction
 
-The [Development Standards](Fantasy_Life_RPG_Development_Standards.md) are authoritative for the selected stack, engine boundaries, persistence, tooling status, hosting questions, and technical milestones. Do not maintain a second technical decision list here.
+The [Development Standards](Development_Standards.md) are authoritative for the selected stack, engine boundaries, persistence, tooling status, hosting questions, and technical milestones. Do not maintain a second technical decision list here.
 
 ## 12. Core Design Principles
 
