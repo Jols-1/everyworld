@@ -6,6 +6,7 @@ import { scenes } from './data/scenes'
 import { parseSave, serializeSave } from './persistence/saveFormat'
 import { clearSave, getBrowserStorage, loadSave, writeSave } from './persistence/storage'
 import SceneView from './components/SceneView'
+import TimeStatus from './components/TimeStatus'
 
 interface StartupState {
   gameState: GameState
@@ -186,6 +187,7 @@ export default function App() {
 
   return (
     <main>
+      <TimeStatus gameState={gameState} />
       <p>Courage: {gameState.player.courage}</p>
 
       {storageWarning && <p role="alert">{storageWarning}</p>}
