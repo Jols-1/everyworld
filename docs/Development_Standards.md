@@ -6,7 +6,8 @@
 **Platform:** Browser-based fantasy life-simulation RPG  
 **Technology decision:** **TypeScript + React + Vite selected** (replaces the earlier Python + Django plan)  
 **Architecture decision:** **React interface + game state layer + framework-independent TypeScript game engine + data-driven content, in one client-side application**  
-**Persistence direction:** Browser storage with a versioned save format; no server or accounts initially  
+**Persistence decision:** Browser `localStorage` behind a replaceable `SaveStorage` interface; versioned save format (currently **version 2**) with hand-written validation; no server or accounts initially  
+**Testing decision:** Vitest (`npm test`) alongside Oxlint (`npm run lint`) and the TypeScript build (`npm run build`)  
 **Deployment direction:** Static hosting is sufficient for the prototype; hosting is not yet chosen
 
 ---
@@ -156,6 +157,18 @@ Share validation, resolution, and persistence contracts while delegating distinc
 - Make calculations deterministic when possible and inject randomness and time so tests can control them.
 - Record errors with useful context, without exposing private data.
 
+### Current save behavior (implemented)
+
+- **One version constant.** `SAVE_VERSION` lives in `src/persistence/saveFormat.ts` and is currently `2`.
+- **Pure migration steps.** `migrateSave` upgrades older saves one version at a time (currently version 1 to 2) before final validation. Versions that are missing, non-integer, or newer than the game understands are rejected safely without throwing.
+- **Validation builds a clean object.** `parseSave` checks each field by hand and returns a fresh state object rather than the raw parsed JSON. Time values must be non-negative safe integers, and the birth reference cannot be after the elapsed time.
+- **Three places describe the saved shape:** the `GameState` type, `serializeSave`, and `parseSave` (plus its migrations and tests). Adding a saved field means updating all of them and deciding whether a version bump and migration are needed.
+- **Storage is isolated.** Only `src/persistence/storage.ts` touches `localStorage`, through a small `SaveStorage` interface so tests can use a fake and IndexedDB can replace it later. Every storage call is wrapped in `try/catch`.
+- **When saving happens.** The game saves only inside the choice handler, using the next state it just computed. It never saves on startup, never from an effect that watches state, and never inside a state-updater function.
+- **Invalid saves block play.** If a save cannot be read, the game leaves it untouched and offers only "Start a new life" or "Import save". Play cannot continue (and so cannot autosave over it).
+- **Destructive actions ask first.** "New life" and replacing the game by importing a save both ask for confirmation. The "Begin a new life" button on the ending screen does not, because the story is finished.
+- **Export and import exist.** Export downloads the current save as JSON. Import validates the file first and changes nothing if it is invalid.
+
 **Single-player note:** Because the game runs on the player's device, players can edit their own saves. That is acceptable for a single-player game. If online features such as leaderboards, shared worlds, or accounts are added later, a server must become the authority for the shared parts, and this document must be revised first.
 
 ## 11. Testing Standards
@@ -172,9 +185,9 @@ At minimum, test the following whenever shared code is changed:
 
 Reproduce reported bugs with a test when practical, fix the underlying shared rule, and rerun affected tests. Do not patch the same bug independently in multiple places.
 
-Before each commit, run `npm run lint` and `npm run build`. The build also type-checks the project.
+Before each commit, run `npm run lint`, `npm run build`, and `npm test`. The build also type-checks the project.
 
-**Tooling status:** No test runner is installed yet. Vitest is the proposed choice because it works with Vite, but it is not decided. Prefer a small working slice with tests over empty folders and speculative layers.
+**Tooling status:** Vitest is installed and configured (`npm test`). Test files sit next to the code they cover as `*.test.ts`. Existing tests cover choice transitions, scene integrity (every reference exists, IDs match keys, no dead ends other than the ending), time advancement and age derivation, save round-trips, migration, rejection of invalid saves, and failing storage. There is no automated continuous integration yet, so run the three checks yourself before pushing. Prefer a small working slice with tests over empty folders and speculative layers.
 
 ## 12. Rules for Adding or Modifying Features
 
@@ -202,6 +215,9 @@ Contributors and assistants must:
 - Include focused tests for shared-rule changes once a test runner exists.
 - Report save-format changes, migrations, compatibility risks, and which files changed and why.
 - Never invent unspecified gameplay content to fill inventory categories.
+- Work on a feature branch (`feat/...`), never directly on `main`. Keep commits small and focused, open a pull request into `main`, and leave merging to the project owner.
+- Do not stage changes that are only line-ending noise (Windows CRLF warnings).
+- Report real command output for lint, build, and tests; do not claim a check passed without running it.
 - **Teach, don't just generate.** The project owner is learning TypeScript. Make one small change at a time, explain what it does and why, and avoid large rewrites the owner cannot follow.
 
 If a request conflicts with the architecture, first explain the conflict and propose the smallest maintainable approach.
@@ -216,7 +232,7 @@ A feature is not complete unless:
 - [ ] It puts new definitions in their authoritative location.
 - [ ] It respects module boundaries.
 - [ ] It handles invalid and edge-case input.
-- [ ] It passes `npm run lint` and `npm run build`.
+- [ ] It passes `npm run lint`, `npm run build`, and `npm test`.
 - [ ] It has relevant automated tests or a documented reason tests are not feasible yet.
 - [ ] It does not unexpectedly break other features or existing saves.
 - [ ] It can be understood and maintained by another developer.
@@ -286,6 +302,16 @@ Preserve slow, meaningful growth and player agency between age milestones. Brief
 - Leave calendar units, aging rate, offline progression, time skips, and multi-world behavior unresolved until gameplay design; do not hard-code guesses.
 - Make time advancement scoped, repeat-safe, and testable; never repeat a milestone accidentally.
 
+### Current time implementation
+
+- The clock is `elapsedMinutes` on `GameState`: a non-negative whole number that never reads the real-world clock.
+- The protagonist has a `birthMinute` reference on `Player`. Age is not stored.
+- A `Choice` may declare an optional `timeCost` in minutes (default 0). `applyChoice` is the only place the clock advances, by exactly that amount, returning a new state.
+- `getAge` in `src/engine/time.ts` is the only place age is calculated: whole completed years from `elapsedMinutes - birthMinute`.
+- `MINUTES_PER_YEAR` lives in `src/engine/timeConfig.ts` and is the only place the year length appears. Its current value (**120**) is a small provisional number for testing aging by hand, **not a design decision**.
+- The `timeCost` values in the scene data and the raw-minutes display are also provisional.
+- Rendering, menus, export, and import never advance time.
+
 ## 18. Data Ownership and Consistency
 
 Plan ownership without overdesigning every file today:
@@ -328,31 +354,36 @@ Keep the project as **one Vite application**. This is a **directional skeleton**
 
 ```text
 everyworld/
-├── docs/                    Design notes and these standards
-├── public/                  Static files served as-is
+├── docs/                      Design notes and these standards
+├── public/                    Static files served as-is
 ├── src/
-│   ├── main.tsx             App entry point
-│   ├── App.tsx              Top-level screen
-│   ├── types/               Shared type definitions
-│   ├── engine/              Pure TypeScript; NO React or browser APIs
-│   │   ├── actions/         Shared action contracts and resolution
-│   │   ├── rules/           Requirements, effects, and modifiers
-│   │   ├── time/            Game-time logic
-│   │   └── events/          Domain event definitions
-│   ├── content/             Scenes and other definitions (data, not logic)
-│   ├── state/               Game state, reducer or store, selectors
-│   ├── persistence/         Save format, versioning, migration, validation
-│   └── components/          Reusable React components
+│   ├── main.tsx               App entry point
+│   ├── App.tsx                Top-level screen; connects UI, engine and persistence
+│   ├── types/game.ts          Scene, Choice, Player and GameState types
+│   ├── data/scenes.ts         Scene content (data, not logic)
+│   ├── engine/                Pure TypeScript; NO React or browser APIs
+│   │   ├── applyChoice.ts     The one state transition
+│   │   ├── initialState.ts    A fresh starting state
+│   │   ├── time.ts            getAge (the only age calculation)
+│   │   └── timeConfig.ts      Provisional year length
+│   ├── persistence/
+│   │   ├── saveFormat.ts      Version, serialize, migrate, validate
+│   │   └── storage.ts         The only code that touches localStorage
+│   └── components/            SceneView, TimeStatus
 ├── index.html
 ├── package.json
 └── vite.config.ts
 ```
 
+Tests sit beside the code as `*.test.ts` files.
+
+**Planned, not created yet** (create a folder only when it has a real purpose): `engine/actions/`, `engine/rules/` (requirements, effects, modifiers), `engine/events/` (domain events), and `state/` (a reducer or store, if `useState` in `App.tsx` becomes too limiting).
+
 Prefer organizing by feature over dumping everything into large global folders.
 
-**Current state:** The prototype has `src/types/game.ts` (scene and choice types), `src/scenes.ts` (content), and `src/App.tsx` (rendering and the current-scene state). Move toward the structure above gradually.
+**Current state:** The structure above reflects the repository today. The engine, persistence module, and tests are in place. `App.tsx` still holds the game state with `useState` and also contains the save, load, export, and import handlers. Moving those into a small hook is a reasonable cleanup when it next grows. Move toward the planned structure gradually.
 
-**Tooling decisions:** TypeScript, React, Vite, and Oxlint are confirmed. Everything else below is open.
+**Tooling decisions:** TypeScript, React, Vite, Oxlint, and Vitest are confirmed. Hosting and any continuous integration are still open.
 
 ## 21. Testing the Engine and the Interface
 
@@ -382,29 +413,41 @@ In addition to the general standards in Section 11, test these architecture-spec
 
 These are technical milestones, not a fixed gameplay roster, schedule, or story.
 
-**0. Foundation** *(mostly done)*
+**0. Foundation** *(done)*
 
-- Vite + React + TypeScript project, source control, and linting.
-- Scene and choice types and a data-driven scene table.
-- A single screen that renders any scene.
+- [x] Vite + React + TypeScript project, source control, and linting.
+- [x] Scene and choice types and a data-driven scene table.
+- [x] A single reusable component that renders any scene.
 
-**1. Small playable vertical slice**
+**1. Engine and persistence** *(done)*
 
-- Extract the scene display into a reusable component.
-- Basic character state and a placeholder protagonist sprite (see [Core Ideas, Section 10](Core_Ideas.md#10-interface-and-reading-experience)).
-- One approved action that changes state through the engine.
-- Save and reload safely, with a format version.
+- [x] One `GameState` and a pure `applyChoice` transition, with tests.
+- [x] Versioned save and load with validation, migration, export, and import.
+- [x] A test runner with tests for transitions, scenes, and save compatibility.
 
-**2. Safe progression infrastructure**
+**2. A life that passes time** *(mostly done)*
 
-- Controlled game time, shared requirements and effects, and repeat-action protection.
-- A test runner, with tests for transitions and save compatibility.
-- Save validation, migration, and export/import.
+- [x] One game clock, a birth reference, and derived age.
+- [x] Provisional time costs on choices.
+- [ ] Decide the real calendar and aging rate (see Section 17 and Section 24).
 
-**3. Gradual system expansion**
+**3. The protagonist and the interface**
 
-- Connect character, social, career, world, and narrative systems through established contracts.
-- Add gameplay content only after its rules are explicitly decided in the game design document.
+- [ ] A named protagonist and a character panel.
+- [ ] A placeholder protagonist sprite (see [Core Ideas, Section 10](Core_Ideas.md#10-interface-and-reading-experience)).
+- [ ] A responsive layout for desktop and mobile, with readable text.
+
+**4. Safe progression infrastructure**
+
+- [ ] Shared requirements, effects, and modifiers, so choices can depend on character state.
+- [ ] Protection against applying the same action twice, if the interface makes it possible.
+- [ ] Optionally, continuous integration that runs lint, build, and tests on every push.
+
+**5. Gradual system expansion**
+
+- [ ] First, define the core gameplay loop in the design documents.
+- [ ] Then connect character, social, career, world, and narrative systems through the established contracts.
+- [ ] Add gameplay content only after its rules are explicitly decided in the game design document.
 
 ## 24. Decisions Finalized vs. Still Open
 
@@ -414,20 +457,33 @@ These are technical milestones, not a fixed gameplay roster, schedule, or story.
 - **TypeScript + React + Vite** client-side application.
 - **Pure TypeScript game engine**, independent of React and browser APIs.
 - Data-driven content, safe stable IDs, testable action flow, and modular ownership.
+- **Vitest** for tests, alongside Oxlint and the TypeScript build.
+- **`localStorage`** for saves, behind a `SaveStorage` interface, with hand-written runtime validation and no extra validation library for now.
+- **One `GameState` object** changed only through the pure engine.
+- **A versioned save format with step-by-step migrations** (currently version 2).
+- **Time as `elapsedMinutes`**, with age always derived and never stored.
 - No invented specific career lists, quests, world storylines, or mechanical formulas in this document.
 
 ### Still open (do not guess in implementation)
 
-- Save storage technology (`localStorage` or IndexedDB) and save validation approach.
-- Test runner (Vitest proposed).
-- State management approach (React state and `useReducer`, or an external store).
+- Whether to move from `localStorage` to IndexedDB (decide when saves grow, or if storage limits become a problem).
+- State management approach (React `useState` today; revisit with `useReducer` or an external store as state grows).
 - Hosting provider, and whether any backend is ever needed.
 - Whether definitions live in TypeScript files or JSON.
-- Game-time granularity, aging rates, simulation scheduling, and world-instance model.
+- The real calendar, game-time granularity, aging rates, simulation scheduling, and world-instance model.
 - Domain event storage.
 - Individual action, attribute, combat, social, career, and world rules.
 - Definition authoring tools and content formats.
 - Initial gameplay content and aesthetic decisions.
+
+### Provisional values to revisit
+
+These exist so the prototype works. They are placeholders, not decisions:
+
+- `MINUTES_PER_YEAR = 120` in `src/engine/timeConfig.ts`.
+- The `timeCost` values on choices in `src/data/scenes.ts`.
+- Courage as the only player statistic, and the story scenes themselves.
+- Showing elapsed time as raw minutes.
 
 **Do not silently turn an open question into a hard-coded design decision.** Keep uncertain choices documented and implement only the smallest interface needed to proceed safely.
 
