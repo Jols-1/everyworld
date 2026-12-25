@@ -7,5 +7,6 @@ export function applyChoice(state: GameState, choice: Choice): GameState {
       ...state.player,
       courage: state.player.courage + (choice.courageChange ?? 0),
     },
+    elapsedMinutes: state.elapsedMinutes + (choice.timeCost ?? 0),
   }
 }

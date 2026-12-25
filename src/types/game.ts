@@ -9,11 +9,13 @@ export type SceneId =
 
 export interface Player {
   courage: number
+  birthMinute: number
 }
 
 export interface GameState {
   currentSceneId: SceneId
   player: Player
+  elapsedMinutes: number
 }
 
 export interface Choice {
@@ -21,6 +23,7 @@ export interface Choice {
   text: string
   nextSceneId: SceneId
   courageChange?: number
+  timeCost?: number
 }
 
 export interface Scene {

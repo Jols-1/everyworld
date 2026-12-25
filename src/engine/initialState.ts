@@ -5,6 +5,8 @@ export function createInitialState(): GameState {
     currentSceneId: 'start',
     player: {
       courage: 0,
+      birthMinute: 0,
     },
+    elapsedMinutes: 0,
   }
 }
