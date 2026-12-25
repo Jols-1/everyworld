@@ -1,15 +1,16 @@
 import { useState } from 'react'
+import type { Choice, GameState } from './types/game'
 import { applyChoice } from './engine/applyChoice'
 import { createInitialState } from './engine/initialState'
 import { scenes } from './data/scenes'
 import SceneView from './components/SceneView'
 
 export default function App() {
-  const [gameState, setGameState] = useState(createInitialState)
+  const [gameState, setGameState] = useState<GameState>(createInitialState)
 
   const scene = scenes[gameState.currentSceneId]
 
-  function handleChoice(choice: Parameters<typeof applyChoice>[1]) {
+  function handleChoice(choice: Choice) {
     setGameState((currentState) => applyChoice(currentState, choice))
   }
 
