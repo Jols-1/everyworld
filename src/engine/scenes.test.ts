@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialState } from './initialState'
 import { scenes } from '../data/scenes'
-import type { Scene, SceneId } from '../types/game'
 
 describe('scene definitions', () => {
   it('sends every choice to an existing scene', () => {
@@ -13,7 +12,7 @@ describe('scene definitions', () => {
   })
 
   it('keeps each scene id equal to its key', () => {
-    for (const [sceneId, scene] of Object.entries(scenes) as [SceneId, Scene][]) {
+    for (const [sceneId, scene] of Object.entries(scenes)) {
       expect(scene.id).toBe(sceneId)
     }
   })
