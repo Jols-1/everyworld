@@ -5,7 +5,8 @@ import type { Choice, GameState } from '../types/game'
 describe('applyChoice', () => {
   const initialState: GameState = {
     currentSceneId: 'start',
-    player: { courage: 2 },
+    player: { courage: 2, birthMinute: 0 },
+    elapsedMinutes: 30,
   }
 
   it('adds the courage change to the player', () => {
@@ -33,12 +34,38 @@ describe('applyChoice', () => {
     expect(nextState.player.courage).toBe(2)
   })
 
+  it('advances elapsedMinutes by exactly timeCost', () => {
+    const choice: Choice = {
+      id: 'walk',
+      text: 'Walk to the village',
+      nextSceneId: 'village',
+      timeCost: 15,
+    }
+
+    const nextState = applyChoice(initialState, choice)
+
+    expect(nextState.elapsedMinutes).toBe(45)
+  })
+
+  it('adds zero elapsedMinutes when timeCost is missing', () => {
+    const choice: Choice = {
+      id: 'rest',
+      text: 'Rest here',
+      nextSceneId: 'ending',
+    }
+
+    const nextState = applyChoice(initialState, choice)
+
+    expect(nextState.elapsedMinutes).toBe(30)
+  })
+
   it('returns a new state without changing the original state', () => {
     const choice: Choice = {
       id: 'open_chest',
       text: 'Open the chest',
       nextSceneId: 'treasure',
       courageChange: 1,
+      timeCost: 5,
     }
 
     const nextState = applyChoice(initialState, choice)
@@ -47,6 +74,8 @@ describe('applyChoice', () => {
     expect(nextState.player).not.toBe(initialState.player)
     expect(initialState.currentSceneId).toBe('start')
     expect(initialState.player.courage).toBe(2)
+    expect(initialState.player.birthMinute).toBe(0)
+    expect(initialState.elapsedMinutes).toBe(30)
   })
 
   it('moves to the scene selected by the choice', () => {

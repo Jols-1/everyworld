@@ -24,6 +24,17 @@ describe('scene definitions', () => {
       }
     }
   })
+
+  it('uses non-negative safe whole numbers for every timeCost', () => {
+    for (const scene of Object.values(scenes)) {
+      for (const choice of scene.choices) {
+        if (choice.timeCost !== undefined) {
+          expect(Number.isSafeInteger(choice.timeCost)).toBe(true)
+          expect(choice.timeCost).toBeGreaterThanOrEqual(0)
+        }
+      }
+    }
+  })
 })
 
 describe('initial game state', () => {
@@ -32,7 +43,8 @@ describe('initial game state', () => {
 
     expect(initialState).toEqual({
       currentSceneId: 'start',
-      player: { courage: 0 },
+      player: { courage: 0, birthMinute: 0 },
+      elapsedMinutes: 0,
     })
     expect(scenes[initialState.currentSceneId]).toBeDefined()
   })

@@ -35,7 +35,8 @@ function createThrowingStorage(): SaveStorage {
 describe('storage', () => {
   const sampleState: GameState = {
     currentSceneId: 'village',
-    player: { courage: 2 },
+    player: { courage: 2, birthMinute: 0 },
+    elapsedMinutes: 15,
   }
 
   it('returns none when no save exists and does not create one', () => {
