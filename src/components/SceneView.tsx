@@ -12,7 +12,7 @@ export default function SceneView({ scene, onChoose }: SceneViewProps) {
       <h1>{scene.title}</h1>
       <p>{scene.body}</p>
 
-      {scene.choices.length > 0 ? (
+      {scene.choices.length > 0 && (
         <div>
           {scene.choices.map((choice) => (
             <button
@@ -23,8 +23,6 @@ export default function SceneView({ scene, onChoose }: SceneViewProps) {
             </button>
           ))}
         </div>
-      ) : (
-        <p>The end.</p>
       )}
     </>
   )

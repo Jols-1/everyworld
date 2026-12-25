@@ -16,6 +16,14 @@ describe('scene definitions', () => {
       expect(scene.id).toBe(sceneId)
     }
   })
+
+  it('has no dead ends outside the ending scene', () => {
+    for (const scene of Object.values(scenes)) {
+      if (scene.id !== 'ending') {
+        expect(scene.choices.length).toBeGreaterThan(0)
+      }
+    }
+  })
 })
 
 describe('initial game state', () => {
