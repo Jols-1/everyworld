@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import type { Choice, SceneId } from './types/game'
-import { scenes } from './Data/scenes.ts'
+import { scenes } from './data/scenes.ts'
 import SceneView from './components/SceneView.tsx'
 
 export default function App() {
