@@ -1,6 +1,6 @@
 import { useState } from 'react'
   import type { Choice } from './types/game'
-  import { scenes } from './scenes.ts'
+  import { scenes } from './Data/scenes.ts'
 
   export default function App() {
     const [currentSceneId, setCurrentSceneId] = useState<string>('start')
