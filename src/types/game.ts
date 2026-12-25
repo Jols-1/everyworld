@@ -5,15 +5,21 @@ export type SceneId =
   | 'old_well'
   | 'well_bottom'
   | 'treasure'
+  | 'ending'
 
 export interface Player {
   courage: number
 }
 
+export interface GameState {
+  currentSceneId: SceneId
+  player: Player
+}
+
 export interface Choice {
   id: string
   text: string
-  nextSceneId: SceneId | null
+  nextSceneId: SceneId
   courageChange?: number
 }
 
