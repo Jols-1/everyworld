@@ -64,7 +64,7 @@ export const scenes: Record<SceneId, Scene> = {
   ending: {
     id: 'ending',
     title: 'The End',
-    body: 'The end.',
+    body: '',
     choices: [],
   },
 }
