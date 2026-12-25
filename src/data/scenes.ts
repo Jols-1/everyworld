@@ -1,4 +1,3 @@
-
 import type { Scene, SceneId } from '../types/game'
 
 export const scenes: Record<SceneId, Scene> = {
@@ -37,7 +36,7 @@ export const scenes: Record<SceneId, Scene> = {
     title: 'The Old Well',
     body: 'An abandoned stone well stands beneath the trees. A faint blue light flickers far below.',
     choices: [
-      { id: 'look_inside', text: 'Climb down and investigate', nextSceneId: 'well_bottom' },
+      { id: 'look_inside', text: 'Climb down and investigate', nextSceneId: 'well_bottom', courageChange: 1 },
       { id: 'return', text: 'Return to the village', nextSceneId: 'village' },
     ],
   },
@@ -47,7 +46,7 @@ export const scenes: Record<SceneId, Scene> = {
     title: 'Beneath the Village',
     body: 'At the bottom of the well, you find a small chamber and a sealed wooden chest.',
     choices: [
-      { id: 'open_chest', text: 'Open the chest', nextSceneId: 'treasure' },
+      { id: 'open_chest', text: 'Open the chest', nextSceneId: 'treasure', courageChange: 1 },
       { id: 'climb_out', text: 'Climb back up', nextSceneId: 'old_well' },
     ],
   },
