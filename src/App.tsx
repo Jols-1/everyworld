@@ -86,12 +86,7 @@ export default function App() {
     persistState(nextState)
   }
 
-  function handleNewLife() {
-    const confirmed = window.confirm('Start a new life? This will clear your saved game.')
-    if (!confirmed) {
-      return
-    }
-
+  function resetToNewLife() {
     const storage = getBrowserStorage()
     if (storage === null) {
       setStorageWarning('Browser storage is unavailable. Progress will not be saved automatically.')
@@ -103,6 +98,15 @@ export default function App() {
     setGameState(createInitialState())
     setInvalidSaveReason(null)
     setImportError(null)
+  }
+
+  function handleNewLife() {
+    const confirmed = window.confirm('Start a new life? This will clear your saved game.')
+    if (!confirmed) {
+      return
+    }
+
+    resetToNewLife()
   }
 
   function handleExportSave() {
@@ -138,6 +142,11 @@ export default function App() {
     const result = parseSave(text)
     if (result.status === 'invalid') {
       setImportError(result.reason)
+      return
+    }
+
+    const confirmed = window.confirm('Replace your current game with the imported save?')
+    if (!confirmed) {
       return
     }
 
@@ -183,6 +192,12 @@ export default function App() {
       {importError && <p role="alert">{importError}</p>}
 
       <SceneView scene={scene} onChoose={handleChoice} />
+
+      {scene.id === 'ending' && (
+        <div>
+          <button onClick={resetToNewLife}>Begin a new life</button>
+        </div>
+      )}
 
       <div>
         <button onClick={handleNewLife}>New life</button>
