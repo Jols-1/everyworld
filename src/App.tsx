@@ -1,8 +1,8 @@
 
 import { useState } from 'react'
 import type { Choice, SceneId } from './types/game'
-import { scenes } from './data/scenes'
-import SceneView from './components/Sceneview.tsx'
+import { scenes } from './Data/scenes.ts'
+import SceneView from './components/SceneView.tsx'
 
 export default function App() {
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>('start')
