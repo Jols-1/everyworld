@@ -1,0 +1,4 @@
+protagonist-placeholder.svg is an original, simple placeholder image created
+for the Every World project. It does not come from any external game, artist,
+or asset pack, and is intended only as a temporary stand-in until art direction
+is decided.

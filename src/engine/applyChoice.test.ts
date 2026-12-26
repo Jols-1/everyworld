@@ -5,7 +5,7 @@ import type { Choice, GameState } from '../types/game'
 describe('applyChoice', () => {
   const initialState: GameState = {
     currentSceneId: 'start',
-    player: { courage: 2, birthMinute: 0 },
+    player: { name: 'Ada', courage: 2, birthMinute: 0 },
     elapsedMinutes: 30,
   }
 
@@ -72,7 +72,9 @@ describe('applyChoice', () => {
 
     expect(nextState).not.toBe(initialState)
     expect(nextState.player).not.toBe(initialState.player)
+    expect(nextState.player.name).toBe('Ada')
     expect(initialState.currentSceneId).toBe('start')
+    expect(initialState.player.name).toBe('Ada')
     expect(initialState.player.courage).toBe(2)
     expect(initialState.player.birthMinute).toBe(0)
     expect(initialState.elapsedMinutes).toBe(30)

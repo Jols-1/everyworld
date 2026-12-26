@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="120" height="150" role="img" aria-labelledby="title">
+  <title>Placeholder silhouette of the protagonist</title>
+  <rect x="2" y="2" width="116" height="146" rx="14" fill="#eceef2" stroke="#b8bec9" stroke-width="2" />
+  <circle cx="60" cy="48" r="20" fill="#5b6472" />
+  <path d="M26 128 C26 94 40 76 60 76 C80 76 94 94 94 128 Z" fill="#5b6472" />
+</svg>

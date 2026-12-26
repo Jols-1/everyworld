@@ -39,19 +39,19 @@ describe('scene definitions', () => {
 
 describe('initial game state', () => {
   it('starts at an existing scene with the initial player values', () => {
-    const initialState = createInitialState()
+    const initialState = createInitialState('Ada')
 
     expect(initialState).toEqual({
       currentSceneId: 'start',
-      player: { courage: 0, birthMinute: 0 },
+      player: { name: 'Ada', courage: 0, birthMinute: 0 },
       elapsedMinutes: 0,
     })
     expect(scenes[initialState.currentSceneId]).toBeDefined()
   })
 
   it('returns a fresh state each time', () => {
-    const firstState = createInitialState()
-    const secondState = createInitialState()
+    const firstState = createInitialState('Ada')
+    const secondState = createInitialState('Ada')
 
     expect(firstState).not.toBe(secondState)
     expect(firstState.player).not.toBe(secondState.player)

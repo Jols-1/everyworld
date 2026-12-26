@@ -6,10 +6,13 @@ import { scenes } from './data/scenes'
 import { parseSave, serializeSave } from './persistence/saveFormat'
 import { clearSave, getBrowserStorage, loadSave, writeSave } from './persistence/storage'
 import SceneView from './components/SceneView'
-import TimeStatus from './components/TimeStatus'
+import CharacterPanel from './components/CharacterPanel'
+import NameEntryScreen from './components/NameEntryScreen'
+import './App.css'
 
 interface StartupState {
-  gameState: GameState
+  gameState: GameState | null
+  isEnteringName: boolean
   invalidSaveReason: string | null
   storageWarning: string | null
 }
@@ -18,7 +21,8 @@ function loadInitialState(): StartupState {
   const storage = getBrowserStorage()
   if (storage === null) {
     return {
-      gameState: createInitialState(),
+      gameState: null,
+      isEnteringName: true,
       invalidSaveReason: null,
       storageWarning: 'Browser storage is unavailable. Progress will not be saved automatically.',
     }
@@ -29,6 +33,7 @@ function loadInitialState(): StartupState {
   if (result.status === 'ok') {
     return {
       gameState: result.state,
+      isEnteringName: false,
       invalidSaveReason: null,
       storageWarning: null,
     }
@@ -36,7 +41,8 @@ function loadInitialState(): StartupState {
 
   if (result.status === 'invalid') {
     return {
-      gameState: createInitialState(),
+      gameState: null,
+      isEnteringName: false,
       invalidSaveReason: result.reason,
       storageWarning: null,
     }
@@ -44,14 +50,16 @@ function loadInitialState(): StartupState {
 
   if (result.status === 'error') {
     return {
-      gameState: createInitialState(),
+      gameState: null,
+      isEnteringName: true,
       invalidSaveReason: null,
       storageWarning: result.reason,
     }
   }
 
   return {
-    gameState: createInitialState(),
+    gameState: null,
+    isEnteringName: true,
     invalidSaveReason: null,
     storageWarning: null,
   }
@@ -59,7 +67,8 @@ function loadInitialState(): StartupState {
 
 export default function App() {
   const [startup] = useState<StartupState>(loadInitialState)
-  const [gameState, setGameState] = useState<GameState>(startup.gameState)
+  const [gameState, setGameState] = useState<GameState | null>(startup.gameState)
+  const [isEnteringName, setIsEnteringName] = useState<boolean>(startup.isEnteringName)
   const [invalidSaveReason, setInvalidSaveReason] = useState<string | null>(startup.invalidSaveReason)
   const [storageWarning, setStorageWarning] = useState<string | null>(startup.storageWarning)
   const [importError, setImportError] = useState<string | null>(null)
@@ -81,10 +90,21 @@ export default function App() {
   }
 
   function handleChoice(choice: Choice) {
+    if (gameState === null) {
+      return
+    }
+
     const nextState = applyChoice(gameState, choice)
     setGameState(nextState)
     setImportError(null)
     persistState(nextState)
+  }
+
+  function handleConfirmName(name: string) {
+    setGameState(createInitialState(name))
+    setIsEnteringName(false)
+    setInvalidSaveReason(null)
+    setImportError(null)
   }
 
   function resetToNewLife() {
@@ -96,7 +116,8 @@ export default function App() {
       setStorageWarning(result.status === 'error' ? result.reason : null)
     }
 
-    setGameState(createInitialState())
+    setGameState(null)
+    setIsEnteringName(true)
     setInvalidSaveReason(null)
     setImportError(null)
   }
@@ -111,6 +132,10 @@ export default function App() {
   }
 
   function handleExportSave() {
+    if (gameState === null) {
+      return
+    }
+
     const blob = new Blob([serializeSave(gameState)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -146,12 +171,15 @@ export default function App() {
       return
     }
 
-    const confirmed = window.confirm('Replace your current game with the imported save?')
-    if (!confirmed) {
-      return
+    if (gameState !== null || invalidSaveReason !== null) {
+      const confirmed = window.confirm('Replace your current game with the imported save?')
+      if (!confirmed) {
+        return
+      }
     }
 
     setGameState(result.state)
+    setIsEnteringName(false)
     setInvalidSaveReason(null)
     setImportError(null)
     persistState(result.state)
@@ -183,28 +211,43 @@ export default function App() {
     )
   }
 
+  if (isEnteringName || gameState === null) {
+    return (
+      <>
+        <NameEntryScreen
+          onConfirm={handleConfirmName}
+          onImportClick={handleImportClick}
+          importError={importError}
+          storageWarning={storageWarning}
+        />
+        {fileInput}
+      </>
+    )
+  }
+
   const scene = scenes[gameState.currentSceneId]
 
   return (
-    <main>
-      <TimeStatus gameState={gameState} />
-      <p>Courage: {gameState.player.courage}</p>
+    <main className="game-layout">
+      <CharacterPanel gameState={gameState} />
 
-      {storageWarning && <p role="alert">{storageWarning}</p>}
-      {importError && <p role="alert">{importError}</p>}
+      <div className="scene-column">
+        {storageWarning && <p role="alert">{storageWarning}</p>}
+        {importError && <p role="alert">{importError}</p>}
 
-      <SceneView scene={scene} onChoose={handleChoice} />
+        <SceneView scene={scene} onChoose={handleChoice} />
 
-      {scene.id === 'ending' && (
-        <div>
-          <button onClick={resetToNewLife}>Begin a new life</button>
+        {scene.id === 'ending' && (
+          <div className="actions">
+            <button onClick={resetToNewLife}>Begin a new life</button>
+          </div>
+        )}
+
+        <div className="actions">
+          <button onClick={handleNewLife}>New life</button>
+          <button onClick={handleExportSave}>Export save</button>
+          <button onClick={handleImportClick}>Import save</button>
         </div>
-      )}
-
-      <div>
-        <button onClick={handleNewLife}>New life</button>
-        <button onClick={handleExportSave}>Export save</button>
-        <button onClick={handleImportClick}>Import save</button>
       </div>
 
       {fileInput}
