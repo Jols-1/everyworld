@@ -122,12 +122,17 @@ describe('saveFormat', () => {
       version: SAVE_VERSION,
       state: { currentSceneId: 'start', player: { name: 'Ada\u202ELovelace', courage: 0, birthMinute: 0 }, elapsedMinutes: 0 },
     })
+    const brailleBlankName = JSON.stringify({
+      version: SAVE_VERSION,
+      state: { currentSceneId: 'start', player: { name: '\u2800', courage: 0, birthMinute: 0 }, elapsedMinutes: 0 },
+    })
 
     expect(parseSave(missingName).status).toBe('invalid')
     expect(parseSave(numberName).status).toBe('invalid')
     expect(parseSave(emptyName).status).toBe('invalid')
     expect(parseSave(tooLongName).status).toBe('invalid')
     expect(parseSave(controlCharName).status).toBe('invalid')
+    expect(parseSave(brailleBlankName).status).toBe('invalid')
   })
 
   it('normalizes a valid player name on load', () => {

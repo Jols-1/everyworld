@@ -10,6 +10,13 @@ describe('validatePlayerName', () => {
     })
   })
 
+  it('collapses non-breaking, em, and ideographic spaces to a single ordinary space', () => {
+    expect(validatePlayerName('Ada\u00A0\u2003\u3000Lovelace')).toEqual({
+      status: 'ok',
+      name: 'Ada Lovelace',
+    })
+  })
+
   it('accepts DEFAULT_PROTAGONIST_NAME', () => {
     expect(validatePlayerName(DEFAULT_PROTAGONIST_NAME)).toEqual({
       status: 'ok',
@@ -17,20 +24,18 @@ describe('validatePlayerName', () => {
     })
   })
 
-  it('accepts accented names and emoji', () => {
-    expect(validatePlayerName('Élodie')).toEqual({
-      status: 'ok',
-      name: 'Élodie',
-    })
-    expect(validatePlayerName('Ada 🌟')).toEqual({
-      status: 'ok',
-      name: 'Ada 🌟',
-    })
+  it('accepts accented names, punctuation, CJK characters, and emoji with letters', () => {
+    expect(validatePlayerName('Élodie')).toEqual({ status: 'ok', name: 'Élodie' })
+    expect(validatePlayerName('José')).toEqual({ status: 'ok', name: 'José' })
+    expect(validatePlayerName("O'Brien")).toEqual({ status: 'ok', name: "O'Brien" })
+    expect(validatePlayerName('Anne-Marie')).toEqual({ status: 'ok', name: 'Anne-Marie' })
+    expect(validatePlayerName('李雷')).toEqual({ status: 'ok', name: '李雷' })
+    expect(validatePlayerName('Ash 🔥')).toEqual({ status: 'ok', name: 'Ash 🔥' })
   })
 
   it('counts length in Unicode code points, not UTF-16 code units', () => {
-    const exactEmojiName = '🌟'.repeat(MAX_NAME_LENGTH)
-    const tooLongEmojiName = '🌟'.repeat(MAX_NAME_LENGTH + 1)
+    const exactEmojiName = 'a' + '🌟'.repeat(MAX_NAME_LENGTH - 1)
+    const tooLongEmojiName = 'a' + '🌟'.repeat(MAX_NAME_LENGTH)
 
     expect(validatePlayerName(exactEmojiName)).toEqual({
       status: 'ok',
@@ -39,9 +44,16 @@ describe('validatePlayerName', () => {
     expect(validatePlayerName(tooLongEmojiName).status).toBe('invalid')
   })
 
-  it('rejects empty and whitespace-only names', () => {
+  it('rejects empty, whitespace-only, and ideographic-space-only names', () => {
     expect(validatePlayerName('').status).toBe('invalid')
     expect(validatePlayerName('     ').status).toBe('invalid')
+    expect(validatePlayerName('\u3000\u3000').status).toBe('invalid')
+  })
+
+  it('rejects names without any letter or number', () => {
+    expect(validatePlayerName('\u2800').status).toBe('invalid')
+    expect(validatePlayerName('\u0301').status).toBe('invalid')
+    expect(validatePlayerName('\uE000').status).toBe('invalid')
   })
 
   it('rejects names longer than MAX_NAME_LENGTH', () => {
