@@ -1,7 +1,9 @@
 import { scenes } from '../data/scenes'
+import { validatePlayerName } from '../engine/name'
+import { DEFAULT_PROTAGONIST_NAME } from '../engine/nameConfig'
 import type { GameState, SceneId } from '../types/game'
 
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 
 export interface SaveFile {
   version: number
@@ -61,6 +63,29 @@ export function migrateSave(raw: Record<string, unknown>): MigrateSaveResult {
     }
   }
 
+  if (current.version === 2) {
+    if (!isRecord(current.state)) {
+      return { status: 'invalid', reason: 'The save data is missing its game state.' }
+    }
+
+    if (!isRecord(current.state.player)) {
+      return { status: 'invalid', reason: 'The save data is missing player details.' }
+    }
+
+    current = {
+      version: 3,
+      state: {
+        currentSceneId: current.state.currentSceneId,
+        player: {
+          name: DEFAULT_PROTAGONIST_NAME,
+          courage: current.state.player.courage,
+          birthMinute: current.state.player.birthMinute,
+        },
+        elapsedMinutes: current.state.elapsedMinutes,
+      },
+    }
+  }
+
   if (current.version !== SAVE_VERSION) {
     return { status: 'invalid', reason: 'The save version is missing or unsupported.' }
   }
@@ -74,6 +99,7 @@ export function serializeSave(state: GameState): string {
     state: {
       currentSceneId: state.currentSceneId,
       player: {
+        name: state.player.name,
         courage: state.player.courage,
         birthMinute: state.player.birthMinute,
       },
@@ -115,7 +141,16 @@ export function parseSave(text: string): ParseSaveResult {
     return { status: 'invalid', reason: 'The save data is missing player details.' }
   }
 
-  const { courage, birthMinute } = state.player
+  const { name, courage, birthMinute } = state.player
+  if (typeof name !== 'string') {
+    return { status: 'invalid', reason: 'The player name is missing or invalid.' }
+  }
+
+  const nameResult = validatePlayerName(name)
+  if (nameResult.status === 'invalid') {
+    return { status: 'invalid', reason: nameResult.reason }
+  }
+
   if (typeof courage !== 'number' || !Number.isFinite(courage)) {
     return { status: 'invalid', reason: 'The player courage value is invalid.' }
   }
@@ -137,7 +172,7 @@ export function parseSave(text: string): ParseSaveResult {
     status: 'ok',
     state: {
       currentSceneId: state.currentSceneId,
-      player: { courage, birthMinute },
+      player: { name: nameResult.name, courage, birthMinute },
       elapsedMinutes,
     },
   }

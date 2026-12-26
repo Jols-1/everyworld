@@ -7,6 +7,7 @@ function makeState(elapsedMinutes: number, birthMinute: number): GameState {
   return {
     currentSceneId: 'start',
     player: {
+      name: 'Ada',
       courage: 0,
       birthMinute,
     },

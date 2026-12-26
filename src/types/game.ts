@@ -8,6 +8,7 @@ export type SceneId =
   | 'ending'
 
 export interface Player {
+  name: string
   courage: number
   birthMinute: number
 }
