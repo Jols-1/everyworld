@@ -6,8 +6,9 @@ import { scenes } from './data/scenes'
 import { parseSave, serializeSave } from './persistence/saveFormat'
 import { clearSave, getBrowserStorage, loadSave, writeSave } from './persistence/storage'
 import SceneView from './components/SceneView'
-import TimeStatus from './components/TimeStatus'
+import CharacterPanel from './components/CharacterPanel'
 import NameEntryScreen from './components/NameEntryScreen'
+import './App.css'
 
 interface StartupState {
   gameState: GameState | null
@@ -227,26 +228,26 @@ export default function App() {
   const scene = scenes[gameState.currentSceneId]
 
   return (
-    <main>
-      <p>Name: {gameState.player.name}</p>
-      <TimeStatus gameState={gameState} />
-      <p>Courage: {gameState.player.courage}</p>
+    <main className="game-layout">
+      <CharacterPanel gameState={gameState} />
 
-      {storageWarning && <p role="alert">{storageWarning}</p>}
-      {importError && <p role="alert">{importError}</p>}
+      <div className="scene-column">
+        {storageWarning && <p role="alert">{storageWarning}</p>}
+        {importError && <p role="alert">{importError}</p>}
 
-      <SceneView scene={scene} onChoose={handleChoice} />
+        <SceneView scene={scene} onChoose={handleChoice} />
 
-      {scene.id === 'ending' && (
-        <div>
-          <button onClick={resetToNewLife}>Begin a new life</button>
+        {scene.id === 'ending' && (
+          <div className="actions">
+            <button onClick={resetToNewLife}>Begin a new life</button>
+          </div>
+        )}
+
+        <div className="actions">
+          <button onClick={handleNewLife}>New life</button>
+          <button onClick={handleExportSave}>Export save</button>
+          <button onClick={handleImportClick}>Import save</button>
         </div>
-      )}
-
-      <div>
-        <button onClick={handleNewLife}>New life</button>
-        <button onClick={handleExportSave}>Export save</button>
-        <button onClick={handleImportClick}>Import save</button>
       </div>
 
       {fileInput}
